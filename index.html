@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GmailStore Pro - Ultra Modern Buy & Earn Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81'
+                        }
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 3s infinite ease-in-out',
+                        'float': 'float 4s infinite ease-in-out'
+                    },
+                    keyframes: {
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.4, transform: 'scale(1)' },
+                            '50%': { opacity: 0.8, transform: 'scale(1.05)' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glow-border {
+            box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow"></div>
+    <div class="fixed bottom-10 right-10 w-96 h-96 bg-cyan-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse-glow"></div>
+
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-40 px-4 lg:px-8 py-3.5 flex justify-between items-center shadow-2xl">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="showNavSection('welcomeSection')">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-envelope-circle-check text-white text-xl"></i>
+            </div>
+            <div>
+                <span class="text-xl font-black bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent tracking-tight">GmailStore Pro</span>
+                <span class="block text-[10px] text-slate-400 font-medium tracking-widest uppercase">Ultra Earn Platform</span>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 sm:space-x-4">
+            <div id="userBalanceHeader" class="hidden bg-emerald-950/80 border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-300 flex items-center space-x-2 shadow-inner">
+                <i class="fa-solid fa-wallet text-emerald-400 animate-pulse"></i>
+                <span>Balance: <strong id="headerBalance" class="text-white font-mono">0</strong> BDT</span>
+            </div>
+            
+            <button id="authBtnHeader" onclick="openAuthModal()" class="bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-lg shadow-indigo-600/20 active:scale-95">
+                Login / Signup
+            </button>
+
+            <button onclick="toggleMenu()" class="text-slate-300 hover:text-white text-2xl p-1.5 focus:outline-none transition">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+    </header>
+
+    <div id="navDrawerOverlay" onclick="toggleMenu()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <div id="navDrawer" class="fixed inset-y-0 right-0 w-80 bg-slate-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 ease-out p-6 flex flex-col justify-between shadow-2xl">
+        <div>
+            <div class="flex justify-between items-center pb-5 border-b border-slate-800">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-compass text-indigo-400"></i>
+                    <h3 class="text-lg font-bold text-slate-100">Quick Navigation</h3>
+                </div>
+                <button onclick="toggleMenu()" class="text-slate-400 hover:text-white text-xl p-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <nav class="space-y-2 mt-6">
+                <button onclick="showNavSection('welcomeSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-house text-indigo-400 w-5"></i>
+                    <span class="font-medium text-sm">Welcome Home</span>
+                </button>
+                <button onclick="showNavSection('dashboardSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-chart-pie text-cyan-400 w-5"></i>
+                    <span class="font-medium text-sm">Dashboard & Earnings</span>
+                </button>
+                <button onclick="showNavSection('submitSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-paper-plane text-emerald-400 w-5"></i>
+                    <span class="font-medium text-sm">Submit Gmail (10 BDT)</span>
+                </button>
+                <button onclick="showNavSection('withdrawSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-money-bill-transfer text-amber-400 w-5"></i>
+                    <span class="font-medium text-sm">bKash Withdraw</span>
+                </button>
+                <button onclick="showNavSection('guideSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-book-open text-purple-400 w-5"></i>
+                    <span class="font-medium text-sm">User Rules & Guide</span>
+                </button>
+                <button onclick="showNavSection('teamSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-users text-pink-400 w-5"></i>
+                    <span class="font-medium text-sm">Our Team</span>
+                </button>
+                <button onclick="showNavSection('contactSection'); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-800/80 flex items-center space-x-3 text-slate-300 hover:text-white transition">
+                    <i class="fa-solid fa-headset text-teal-400 w-5"></i>
+                    <span class="font-medium text-sm">Contact Support</span>
+                </button>
+                
+                <hr class="border-slate-800 my-4">
+
+                <button onclick="openAdminPinModal(); toggleMenu();" class="w-full text-left px-4 py-3 rounded-xl bg-purple-950/40 border border-purple-500/30 hover:bg-purple-900/50 text-purple-300 flex items-center space-x-3 transition font-semibold">
+                    <i class="fa-solid fa-user-shield text-purple-400 w-5"></i>
+                    <span>Admin Panel Access</span>
+                </button>
+            </nav>
+        </div>
+
+        <div>
+            <button id="drawerLogoutBtn" onclick="logout(); toggleMenu();" class="w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-semibold text-sm flex items-center justify-center space-x-2 transition hidden">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout Account</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow">
+
+        <section id="welcomeSection" class="space-y-12 py-8 px-4 lg:px-12 max-w-7xl mx-auto">
+            
+            <div class="relative overflow-hidden glass-panel border border-slate-800/80 rounded-3xl p-8 lg:p-14 shadow-2xl glow-border">
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <span class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 text-xs font-bold tracking-wide">
+                        <i class="fa-solid fa-bolt text-amber-400 animate-bounce"></i>
+                        <span>High-Speed Multi-User Verification System</span>
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+                        Gmail Sell Korun Ebong Instant Earn Korun <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">10 BDT</span>
+                    </h1>
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                        Bangladesher shobcheye fast & secure Gmail buying platform. Unlimited users ekshathe seamless vabe Gmail submit korte parben. Admin approval-er por automatic 10 BDT balance add hobe. Minimum 10 BDT holei bKash-e withdraw korun.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="handleGetStarted()" class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-bold px-8 py-4 rounded-2xl shadow-xl shadow-indigo-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center space-x-2 text-sm">
+                            <span>Get Started Now</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="showNavSection('guideSection')" class="bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 font-bold px-7 py-4 rounded-2xl transition flex items-center space-x-2 text-sm">
+                            <i class="fa-solid fa-circle-play text-indigo-400"></i>
+                            <span>How it Works & Rules</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 border-b border-slate-800/80 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                            <span>Platform Realtime Analytics</span>
+                        </h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1">Live system metrics and user activity monitoring</p>
+                    </div>
+                    <span class="text-xs text-slate-400 font-mono flex items-center"><i class="fa-solid fa-rotate text-emerald-400 mr-1.5 animate-spin"></i> Live Database Connected</span>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="glass-card p-5 rounded-2xl shadow-lg relative overflow-hidden group hover:border-indigo-500/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Mut User (Total Users)</span>
+                            <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-users text-base"></i>
+                            </div>
+                        </div>
+                        <div id="statMutUser" class="text-2xl sm:text-3xl font-black text-white mt-3 font-mono">0</div>
+                        <p class="text-[11px] text-emerald-400 mt-1 flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1"></i> Active Earners</p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl shadow-lg relative overflow-hidden group hover:border-emerald-500/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Total BDT Paid</span>
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-bangladeshi-taka-sign text-base"></i>
+                            </div>
+                        </div>
+                        <div id="statTotalPaid" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-3 font-mono">0 BDT</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Disbursed to Users</p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl shadow-lg relative overflow-hidden group hover:border-cyan-500/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Gmails Bought</span>
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-envelope-circle-check text-base"></i>
+                            </div>
+                        </div>
+                        <div id="statGmailsBought" class="text-2xl sm:text-3xl font-black text-cyan-400 mt-3 font-mono">0</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Verified Accounts</p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl shadow-lg relative overflow-hidden group hover:border-amber-500/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 text-[11px] font-bold uppercase tracking-wider">Min Withdraw</span>
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-hand-holding-dollar text-base"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-amber-400 mt-3 font-mono">10 BDT</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Instant via bKash</p>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-6 shadow-xl space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-base font-bold text-slate-200">Weekly System Activity & Submission Trend</h3>
+                        <span class="text-xs bg-slate-800 px-3 py-1 rounded-full text-indigo-400 font-semibold border border-slate-700">Realtime Performance</span>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RULES & GUIDE SECTION -->
+            <section id="guideSection" class="glass-panel rounded-3xl p-6 sm:p-10 space-y-8 border-indigo-500/20 glow-border">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
+                            <span>Gmail Sell ও Withdraw-এর গুরুত্বপূর্ণ নিয়মাবলী (Rules & Guide)</span>
+                        </h2>
+                        <p class="text-slate-400 text-xs sm:text-sm mt-1">Please read carefully before submitting any Gmail account.</p>
+                    </div>
+                    <span class="px-3.5 py-1.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold flex items-center w-fit">
+                        <i class="fa-solid fa-circle-exclamation mr-1.5"></i> Strict Verification Policy
+                    </span>
+                </div>
+
+                <!-- SPECIAL STRICT RULE ALERT -->
+                <div class="bg-red-950/40 border-2 border-red-500/40 rounded-2xl p-5 text-slate-200 space-y-2">
+                    <div class="flex items-center space-x-2 text-red-400 font-bold text-sm">
+                        <i class="fa-solid fa-hand text-base"></i>
+                        <span>বাধ্যতামূলক নিয়ম (Mandatory Rules):</span>
+                    </div>
+                    <p class="text-xs sm:text-sm leading-relaxed text-slate-300">
+                        ১. সাবমিট করা Gmail-এ <strong class="text-red-300">কোনো প্রকার Recovery Email Address বা Phone Number যুক্ত থাকা যাবে না।</strong><br>
+                        ২. Gmail সাবমিট করার পূর্বে অবশ্যই <strong class="text-red-300">আপনার মোবাইলসহ অন্য সকল ডিভাইস থেকে জিমেইলটি Logout করে নিতে হবে।</strong><br>
+                        ৩. এই নিয়মগুলো না মানলে জিমেইলটি <strong class="text-red-400 font-bold underline">Rejected</strong> হয়ে যাবে এবং কোনো <strong class="text-red-400 font-bold">Payment / Balance প্রদান করা হবে না।</strong>
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 rounded-2xl space-y-3 relative">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 font-black flex items-center justify-center text-lg">1</div>
+                        <h3 class="font-bold text-white text-base">Account Create / Login</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">আপনার সঠিক Mobile Number এবং Password দিয়ে লগইন বা অ্যাকাউন্ট সাইন আপ করে নিন।</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl space-y-3 relative">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-600/20 text-cyan-400 font-black flex items-center justify-center text-lg">2</div>
+                        <h3 class="font-bold text-white text-base">Clean Gmail Submit</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">সব ডিভাইস থেকে Logout এবং Recovery মুক্ত ফ্রেশ Gmail ও পাসওয়ার্ড দিয়ে সাবমিট বাটনে ক্লিক করুন।</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl space-y-3 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600/20 text-emerald-400 font-black flex items-center justify-center text-lg">3</div>
+                        <h3 class="font-bold text-white text-base">Admin Review & bKash Withdraw</h3>
+                        <p class="text-slate-400 text-xs leading-relaxed">অ্যাডমিন ভেরিফাই করে Approve করলেই প্রতি জিমেইলে 10 BDT ব্যালেন্সে যোগ হবে এবং সাথে সাথে bKash-এ উইথড্র করতে পারবেন।</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="teamSection" class="space-y-6">
+                <div class="text-center max-w-xl mx-auto space-y-2">
+                    <h2 class="text-2xl font-black text-white">Our Dedicated Team</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">24/7 fast verification and automated payout operations</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="glass-panel rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-indigo-500 flex items-center justify-center text-3xl text-indigo-400 font-black shadow-lg">
+                            RA
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white">Rahim Ahmed</h3>
+                            <p class="text-xs text-indigo-400 font-semibold">Founder & Lead Admin</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-cyan-500 flex items-center justify-center text-3xl text-cyan-400 font-black shadow-lg">
+                            SK
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white">Shakib Khan</h3>
+                            <p class="text-xs text-cyan-400 font-semibold">Head of Operations</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-emerald-500 flex items-center justify-center text-3xl text-emerald-400 font-black shadow-lg">
+                            TN
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-white">Tanvir Nayeem</h3>
+                            <p class="text-xs text-emerald-400 font-semibold">bKash Disbursal Manager</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contactSection" class="glass-panel rounded-3xl p-6 sm:p-10 space-y-6">
+                <div class="flex flex-col md:flex-row justify-between gap-8">
+                    <div class="space-y-4 max-w-md">
+                        <h2 class="text-2xl font-black text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-headset text-teal-400"></i>
+                            <span>Contact & Live Support</span>
+                        </h2>
+                        <p class="text-slate-400 text-xs sm:text-sm">যেকোনো প্রশ্ন বা সহযোগিতার জন্য আমাদের সাথে সরাসরি যোগাযোগ করুন।</p>
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-paper-plane text-cyan-400 w-5"></i>
+                                <span>Telegram Channel: @GmailStoreSupport</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-phone text-emerald-400 w-5"></i>
+                                <span>Helpline: +880 1700-000000</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fa-solid fa-clock text-amber-400 w-5"></i>
+                                <span>Support Hours: 24/7 Active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl flex-1 max-w-md">
+                        <h3 class="font-bold text-white text-sm mb-4">Send Direct Message</h3>
+                        <form onsubmit="handleSupportMsg(event)" class="space-y-3">
+                            <input type="tel" placeholder="আপনার Phone Number" required class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <textarea placeholder="আপনার Message লিখুন..." rows="3" required class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 text-xs rounded-xl transition shadow-lg shadow-indigo-600/30">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- DASHBOARD & SUBMISSION SECTION -->
+        <section id="dashboardSection" class="hidden space-y-8 py-8 px-4 lg:px-12 max-w-7xl mx-auto">
+            
+            <div class="glass-panel border border-indigo-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="space-y-2 text-center md:text-left">
+                    <span class="px-3.5 py-1 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-full text-xs font-bold">User Control Panel</span>
+                    <h1 class="text-2xl sm:text-3xl font-black">Welcome back, <span id="userNameDisplay" class="text-indigo-400">User</span>! 👋</h1>
+                    <p class="text-slate-400 text-xs sm:text-sm">Submit clean Gmail accounts below. Approved Gmails yield 10 BDT automatically.</p>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 px-8 py-4 rounded-2xl text-center min-w-[220px] shadow-inner">
+                    <span class="text-[11px] text-slate-400 uppercase tracking-widest font-bold">Current Balance</span>
+                    <div class="text-3xl font-black text-emerald-400 mt-1 font-mono"><span id="userBalanceDisplay">0</span> <span class="text-sm font-bold text-slate-300">BDT</span></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-card p-4 rounded-2xl">
+                    <div class="text-slate-400 text-[11px] font-bold uppercase">Total Submitted</div>
+                    <div id="statTotalSub" class="text-xl font-black text-white mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-4 rounded-2xl">
+                    <div class="text-slate-400 text-[11px] font-bold uppercase">Approved</div>
+                    <div id="statApprovedSub" class="text-xl font-black text-emerald-400 mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-4 rounded-2xl">
+                    <div class="text-slate-400 text-[11px] font-bold uppercase">Pending Review</div>
+                    <div id="statPendingSub" class="text-xl font-black text-amber-400 mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-4 rounded-2xl">
+                    <div class="text-slate-400 text-[11px] font-bold uppercase">Total Withdrawn</div>
+                    <div id="statWithdrawn" class="text-xl font-black text-cyan-400 mt-1 font-mono">0 BDT</div>
+                </div>
+            </div>
+
+            <!-- FORM BOXES -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- GMAIL SUBMIT BOX -->
+                <div id="submitSection" class="glass-panel border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </div>
+                            <h2 class="text-lg font-black text-white">Gmail Submit Box</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-2">Approved Gmail-এর জন্য সাথে সাথে <strong>10 BDT</strong> ব্যালেন্সে যোগ হবে।</p>
+                        <p class="text-[11px] text-amber-400/90 font-semibold mb-6 flex items-center">
+                            <i class="fa-solid fa-circle-exclamation mr-1.5"></i> রিকভারি ইমেইল ও নাম্বার মুক্ত ফ্রেশ জিমেইল সাবমিট করুন।
+                        </p>
+                        
+                        <form id="gmailSubmitForm" onsubmit="handleGmailSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Gmail Address</label>
+                                <input type="email" id="gmailInput" required placeholder="example@gmail.com" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500 text-white text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Gmail Password</label>
+                                <input type="text" id="gmailPassInput" required placeholder="Account Password" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-emerald-500 text-white text-sm font-mono">
+                            </div>
+                            <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 transition transform active:scale-95 flex items-center justify-center space-x-2 text-sm">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span id="submitBtnText">Submit Gmail (Earn 10 BDT)</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- BKASH WITHDRAW SYSTEM -->
+                <div id="withdrawSection" class="glass-panel border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-money-bill-wave"></i>
+                            </div>
+                            <h2 class="text-lg font-black text-white">bKash Withdraw System</h2>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-6">Minimum withdraw amount <strong>10 BDT</strong>। আপনার bKash Personal নাম্বার দিন।</p>
+                        
+                        <form id="withdrawForm" onsubmit="handleWithdrawSubmit(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">bKash Personal Number</label>
+                                <input type="tel" id="withdrawBkash" required placeholder="017XXXXXXXX" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-white text-sm font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Amount (BDT)</label>
+                                <input type="number" id="withdrawAmount" min="10" required placeholder="10" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-white text-sm font-mono">
+                            </div>
+                            <button type="submit" id="withdrawBtn" class="w-full bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-400 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-amber-600/20 transition transform active:scale-95 flex items-center justify-center space-x-2 text-sm">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                                <span id="withdrawBtnText">Request bKash Withdraw</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SUBMISSION HISTORY TABLE -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <h2 class="text-lg font-bold mb-4 flex items-center space-x-2 text-white">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
+                    <span>আপনার Gmail Submission ও হিস্ট্রি</span>
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950/90 text-slate-400 uppercase text-[11px] tracking-wider">
+                            <tr>
+                                <th class="p-3.5">Submitted Gmail</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Reward</th>
+                                <th class="p-3.5">Submitted Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userHistoryTable" class="divide-y divide-slate-800/80">
+                            <tr>
+                                <td colspan="4" class="text-center p-6 text-slate-500">No submissions found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800/80 py-6 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 GmailStore Pro. All rights reserved. Powered by Firebase Realtime Engine.</p>
+    </footer>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="glass-panel border border-slate-700/80 rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="flex border-b border-slate-800 mb-6">
+                <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-3 font-bold text-sm border-b-2 border-indigo-500 text-indigo-400">Login</button>
+                <button id="tabSignupBtn" onclick="switchAuthTab('signup')" class="flex-1 py-3 font-bold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200">Sign Up</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Mobile Number</label>
+                    <input type="tel" id="loginPhone" required placeholder="017XXXXXXXX" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-white text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-white text-sm font-mono">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-600/30 text-sm">Login to Account</button>
+            </form>
+
+            <form id="signupForm" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Full Name</label>
+                    <input type="text" id="signupName" required placeholder="Apnar Full Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Mobile Number</label>
+                    <input type="tel" id="signupPhone" required placeholder="017XXXXXXXX" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-white text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Password</label>
+                    <input type="password" id="signupPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 text-white text-sm font-mono">
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-600/30 text-sm">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PIN MODAL -->
+    <div id="adminPinModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="glass-panel border border-purple-500/40 rounded-3xl p-6 sm:p-8 w-full max-w-sm shadow-2xl relative">
+            <button onclick="closeAdminPinModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center space-y-2 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 mx-auto flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-black text-white">Admin Access</h3>
+                <p class="text-xs text-slate-400">Enter Security PIN code to access dashboard.</p>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+                <input type="password" id="adminPinInput" placeholder="Enter Admin PIN" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-center text-lg font-mono tracking-widest focus:outline-none focus:border-purple-500 text-white">
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 rounded-xl transition text-sm">Access Admin Panel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADVANCED ADMIN CONTROL CENTER -->
+    <div id="adminPanelModal" class="fixed inset-0 bg-slate-950 z-50 overflow-y-auto hidden p-4 md:p-8">
+        <div class="max-w-7xl mx-auto space-y-8 pb-12">
+            
+            <!-- Admin Header -->
+            <div class="flex justify-between items-center bg-slate-900/90 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-black text-white">Admin Control Center</h2>
+                        <p class="text-xs text-slate-400">Manage submissions, payouts, and history records</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminPanel()" class="bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-2 rounded-xl text-xs font-bold hover:bg-red-500/20 transition">
+                    <i class="fa-solid fa-xmark mr-1"></i> Exit Admin
+                </button>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="glass-card p-5 rounded-2xl border border-indigo-500/20">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Total Users</span>
+                    <div id="adminTotalUsers" class="text-2xl font-black text-indigo-400 mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-amber-500/20">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Pending Gmails</span>
+                    <div id="adminPendingGmails" class="text-2xl font-black text-amber-400 mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-emerald-500/20">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Approved Gmails</span>
+                    <div id="adminApprovedGmails" class="text-2xl font-black text-emerald-400 mt-1 font-mono">0</div>
+                </div>
+                <div class="glass-card p-5 rounded-2xl border border-cyan-500/20">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Pending Withdraws</span>
+                    <div id="adminPendingWithdraws" class="text-2xl font-black text-cyan-400 mt-1 font-mono">0</div>
+                </div>
+            </div>
+
+            <!-- 1. PENDING GMAIL SUBMISSIONS -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-clock text-amber-400"></i>
+                        <span>Pending Gmail Submissions (Approve korle auto 10 BDT add hobe)</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                            <tr>
+                                <th class="p-3.5">User Mobile</th>
+                                <th class="p-3.5">Gmail Address</th>
+                                <th class="p-3.5">Password</th>
+                                <th class="p-3.5">Time</th>
+                                <th class="p-3.5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSubmissionsTable" class="divide-y divide-slate-800">
+                            <tr><td colspan="5" class="text-center p-6 text-slate-500">No pending Gmails.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. APPROVED / COMPLETED GMAIL HISTORY LIST (WITH DELETE OPTION) -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-emerald-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Approved / Processed Gmail History (Admin Manage & Delete)</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                            <tr>
+                                <th class="p-3.5">User Mobile</th>
+                                <th class="p-3.5">Gmail Address</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Time</th>
+                                <th class="p-3.5 text-right">Delete Record</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminGmailHistoryTable" class="divide-y divide-slate-800">
+                            <tr><td colspan="5" class="text-center p-6 text-slate-500">No history available.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. PENDING BKASH WITHDRAW REQUESTS -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-money-bill-transfer text-emerald-400"></i>
+                        <span>Pending bKash Withdraw Requests</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                            <tr>
+                                <th class="p-3.5">User Mobile</th>
+                                <th class="p-3.5">bKash Number</th>
+                                <th class="p-3.5">Amount</th>
+                                <th class="p-3.5">Time</th>
+                                <th class="p-3.5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminWithdrawalsTable" class="divide-y divide-slate-800">
+                            <tr><td colspan="5" class="text-center p-6 text-slate-500">No pending withdrawals.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. COMPLETED / PROCESSED WITHDRAW HISTORY LIST (WITH DELETE OPTION) -->
+            <div class="glass-panel border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-cyan-400 flex items-center space-x-2">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Completed / Processed Withdraw History (Admin Manage & Delete)</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[11px]">
+                            <tr>
+                                <th class="p-3.5">User Mobile</th>
+                                <th class="p-3.5">bKash Number</th>
+                                <th class="p-3.5">Amount</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Time</th>
+                                <th class="p-3.5 text-right">Delete Record</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminWithdrawHistoryTable" class="divide-y divide-slate-800">
+                            <tr><td colspan="6" class="text-center p-6 text-slate-500">No withdraw history available.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 glass-panel border border-indigo-500/50 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 pointer-events-none">
+        <div id="toastIconBg" class="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+            <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400 text-base"></i>
+        </div>
+        <span id="toastMessage" class="text-xs font-semibold">Notification message</span>
+    </div>
+
+
+    <script>
+        // 1. FIREBASE INITIALIZATION
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJe_dH28FPj80NHbSGTwmZ3sYaRGis8B4",
+            authDomain: "top-up-99426.firebaseapp.com",
+            databaseURL: "https://top-up-99426-default-rtdb.firebaseio.com",
+            projectId: "top-up-99426",
+            storageBucket: "top-up-99426.firebasestorage.app",
+            messagingSenderId: "126056156417",
+            appId: "1:126056156417:web:bf7fcbb35de33b1f1b1f00",
+            measurementId: "G-NWVC7FB93V"
+        };
+
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        let currentUser = null;
+        let chartInstance = null;
+
+        function getStoredUser() {
+            try {
+                const raw = localStorage.getItem('gmailStoreUser');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Init on DOM ready
+        window.addEventListener('DOMContentLoaded', () => {
+            initAnalyticsChart();
+            listenGlobalStats();
+
+            currentUser = getStoredUser();
+            if (currentUser && currentUser.phone) {
+                loadUserData(currentUser.phone);
+                showNavSection('dashboardSection');
+            } else {
+                showNavSection('welcomeSection');
+            }
+        });
+
+        // 2. CHART INITIALIZATION
+        function initAnalyticsChart() {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Gmails Bought',
+                            data: [15, 28, 35, 45, 60, 85, 110],
+                            borderColor: '#38bdf8',
+                            backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Payouts (BDT)',
+                            data: [150, 280, 350, 450, 600, 850, 1100],
+                            borderColor: '#34d399',
+                            backgroundColor: 'rgba(52, 211, 153, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { size: 12 } } }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b' } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // 3. REALTIME GLOBAL STATS
+        function listenGlobalStats() {
+            db.ref('users').on('value', (snap) => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById('statMutUser').innerText = count;
+                document.getElementById('adminTotalUsers').innerText = count;
+            });
+
+            db.ref('submissions').on('value', (snap) => {
+                let approvedCount = 0;
+                if (snap.exists()) {
+                    const data = snap.val();
+                    Object.values(data).forEach(item => {
+                        if (item.status === 'Approved') approvedCount++;
+                    });
+                }
+                document.getElementById('statGmailsBought').innerText = approvedCount;
+                document.getElementById('statTotalPaid').innerText = (approvedCount * 10) + " BDT";
+                document.getElementById('adminApprovedGmails').innerText = approvedCount;
+            });
+        }
+
+        // 4. NAVIGATION & DRAWER
+        function toggleMenu() {
+            const drawer = document.getElementById('navDrawer');
+            const overlay = document.getElementById('navDrawerOverlay');
+            if (drawer.classList.contains('translate-x-full')) {
+                drawer.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function handleGetStarted() {
+            currentUser = getStoredUser();
+            if (currentUser && currentUser.phone) {
+                showNavSection('dashboardSection');
+            } else {
+                openAuthModal();
+            }
+        }
+
+        function showNavSection(sectionId) {
+            currentUser = getStoredUser();
+
+            // Protected views
+            if ((sectionId === 'dashboardSection' || sectionId === 'submitSection' || sectionId === 'withdrawSection') && (!currentUser || !currentUser.phone)) {
+                openAuthModal();
+                showToast("Gmail সাবমিট বা উইথড্র করতে প্রথমে Login অথবা Sign Up করুন!", "info");
+                return;
+            }
+
+            document.getElementById('welcomeSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+
+            if (sectionId === 'welcomeSection') {
+                document.getElementById('welcomeSection').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (sectionId === 'dashboardSection' || sectionId === 'submitSection' || sectionId === 'withdrawSection') {
+                document.getElementById('dashboardSection').classList.remove('hidden');
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } else {
+                document.getElementById('welcomeSection').classList.remove('hidden');
+                const target = document.getElementById(sectionId);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('signupForm').classList.add('hidden');
+                document.getElementById('tabLoginBtn').className = "flex-1 py-3 font-bold text-sm border-b-2 border-indigo-500 text-indigo-400";
+                document.getElementById('tabSignupBtn').className = "flex-1 py-3 font-bold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200";
+            } else {
+                document.getElementById('signupForm').classList.remove('hidden');
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('tabSignupBtn').className = "flex-1 py-3 font-bold text-sm border-b-2 border-indigo-500 text-indigo-400";
+                document.getElementById('tabLoginBtn').className = "flex-1 py-3 font-bold text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200";
+            }
+        }
+
+        // 5. AUTHENTICATION (HIGH SPEED & PERSISTENT)
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+
+            if (!name || !phone || !password) return showToast("সব তথ্য সঠিকভাবে পূরণ করুন!", "error");
+
+            const userRef = db.ref('users/' + phone);
+            userRef.once('value', (snap) => {
+                if (snap.exists()) {
+                    showToast("এই মোবাইল নাম্বারটি অলরেডি রেজিস্টার্ড!", "error");
+                } else {
+                    const userData = {
+                        name: name,
+                        phone: phone,
+                        password: password,
+                        balance: 0,
+                        totalWithdrawn: 0,
+                        createdAt: Date.now()
+                    };
+                    userRef.set(userData).then(() => {
+                        showToast("Account successfully created!", "success");
+                        currentUser = userData;
+                        localStorage.setItem('gmailStoreUser', JSON.stringify(userData));
+                        closeAuthModal();
+                        loadUserData(phone);
+                        showNavSection('dashboardSection');
+                    }).catch(err => {
+                        showToast("Signup Error: " + err.message, "error");
+                    });
+                }
+            });
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const phone = document.getElementById('loginPhone').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!phone || !password) return showToast("Phone & Password দিন!", "error");
+
+            db.ref('users/' + phone).once('value', (snap) => {
+                if (snap.exists()) {
+                    const user = snap.val();
+                    if (user.password === password) {
+                        currentUser = user;
+                        localStorage.setItem('gmailStoreUser', JSON.stringify(currentUser));
+                        showToast("Login successful!", "success");
+                        closeAuthModal();
+                        loadUserData(phone);
+                        showNavSection('dashboardSection');
+                    } else {
+                        showToast("ভুল পাসওয়ার্ড দিয়েছেন!", "error");
+                    }
+                } else {
+                    showToast("অ্যাকাউন্ট পাওয়া যায়নি! Sign Up করুন।", "error");
+                }
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('gmailStoreUser');
+            currentUser = null;
+            document.getElementById('userBalanceHeader').classList.add('hidden');
+            document.getElementById('authBtnHeader').classList.remove('hidden');
+            document.getElementById('drawerLogoutBtn').classList.add('hidden');
+            showNavSection('welcomeSection');
+            showToast("Logged out successfully.", "info");
+        }
+
+        // 6. REALTIME USER DATA LISTENERS
+        function loadUserData(phone) {
+            document.getElementById('userBalanceHeader').classList.remove('hidden');
+            document.getElementById('authBtnHeader').classList.add('hidden');
+            document.getElementById('drawerLogoutBtn').classList.remove('hidden');
+
+            db.ref('users/' + phone).on('value', (snap) => {
+                if (snap.exists()) {
+                    currentUser = snap.val();
+                    localStorage.setItem('gmailStoreUser', JSON.stringify(currentUser));
+                    document.getElementById('userNameDisplay').innerText = currentUser.name || 'User';
+                    document.getElementById('userBalanceDisplay').innerText = currentUser.balance || 0;
+                    document.getElementById('headerBalance').innerText = currentUser.balance || 0;
+                    document.getElementById('statWithdrawn').innerText = (currentUser.totalWithdrawn || 0) + " BDT";
+                }
+            });
+
+            db.ref('submissions').orderByChild('userPhone').equalTo(phone).on('value', (snap) => {
+                let total = 0, approved = 0, pending = 0;
+                let html = '';
+
+                if (snap.exists()) {
+                    const data = snap.val();
+                    Object.keys(data).reverse().forEach(key => {
+                        const item = data[key];
+                        total++;
+                        if (item.status === 'Approved') approved++;
+                        if (item.status === 'Pending') pending++;
+
+                        let badge = item.status === 'Approved' 
+                            ? '<span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold">Approved</span>'
+                            : item.status === 'Rejected'
+                            ? '<span class="px-2.5 py-1 bg-red-500/20 text-red-400 rounded-lg text-xs font-semibold">Rejected</span>'
+                            : '<span class="px-2.5 py-1 bg-amber-500/20 text-amber-400 rounded-lg text-xs font-semibold">Pending</span>';
+
+                        html += `
+                            <tr>
+                                <td class="p-3.5 font-mono text-xs text-indigo-300">${item.gmail}</td>
+                                <td class="p-3.5">${badge}</td>
+                                <td class="p-3.5 font-bold text-xs ${item.status === 'Approved' ? 'text-emerald-400' : 'text-slate-400'}">${item.status === 'Approved' ? '+10 BDT' : '0 BDT'}</td>
+                                <td class="p-3.5 text-xs text-slate-500">${new Date(item.timestamp).toLocaleString()}</td>
+                            </tr>
+                        `;
+                    });
+                    document.getElementById('userHistoryTable').innerHTML = html;
+                } else {
+                    document.getElementById('userHistoryTable').innerHTML = '<tr><td colspan="4" class="text-center p-6 text-slate-500">No submissions found.</td></tr>';
+                }
+
+                document.getElementById('statTotalSub').innerText = total;
+                document.getElementById('statApprovedSub').innerText = approved;
+                document.getElementById('statPendingSub').innerText = pending;
+            });
+        }
+
+        // 7. GMAIL SUBMISSION HANDLER (CONCURRENCY SAFE)
+        function handleGmailSubmit(e) {
+            e.preventDefault();
+            
+            currentUser = getStoredUser();
+            if (!currentUser || !currentUser.phone) {
+                openAuthModal();
+                showToast("Gmail সাবমিট করতে প্রথমে Login করুন!", "info");
+                return;
+            }
+
+            const gmailInput = document.getElementById('gmailInput');
+            const passInput = document.getElementById('gmailPassInput');
+
+            const gmailVal = gmailInput ? gmailInput.value.trim() : '';
+            const passVal = passInput ? passInput.value.trim() : '';
+
+            if (!gmailVal || !passVal) {
+                showToast("Gmail Address এবং Password পূরণ করুন!", "error");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+            submitBtn.disabled = true;
+            submitBtnText.innerText = "Submitting...";
+
+            try {
+                const newSubRef = db.ref('submissions').push();
+                const submissionData = {
+                    id: newSubRef.key,
+                    userPhone: currentUser.phone,
+                    gmail: gmailVal,
+                    password: passVal,
+                    status: 'Pending',
+                    timestamp: firebase.database.ServerValue.TIMESTAMP
+                };
+
+                newSubRef.set(submissionData, (error) => {
+                    submitBtn.disabled = false;
+                    submitBtnText.innerText = "Submit Gmail (Earn 10 BDT)";
+
+                    if (error) {
+                        showToast("Submission Error: " + error.message, "error");
+                    } else {
+                        showToast("Gmail Submitted Successfully! Waiting for Review.", "success");
+                        document.getElementById('gmailSubmitForm').reset();
+                    }
+                });
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtnText.innerText = "Submit Gmail (Earn 10 BDT)";
+                showToast("System Error: " + err.message, "error");
+            }
+        }
+
+        // 8. WITHDRAW HANDLER (ATOMIC BALANCE CHECK)
+        function handleWithdrawSubmit(e) {
+            e.preventDefault();
+            currentUser = getStoredUser();
+            if (!currentUser || !currentUser.phone) {
+                openAuthModal();
+                showToast("উইথড্র করতে প্রথমে Login করুন!", "info");
+                return;
+            }
+
+            const bkash = document.getElementById('withdrawBkash').value.trim();
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+
+            if (isNaN(amount) || amount < 10) return showToast("মিনিমাম উইথড্র 10 BDT!", "error");
+
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const withdrawBtnText = document.getElementById('withdrawBtnText');
+            withdrawBtn.disabled = true;
+            withdrawBtnText.innerText = "Processing...";
+
+            // Use transaction on user balance to prevent negative balance on concurrency
+            const userBalRef = db.ref('users/' + currentUser.phone + '/balance');
+            userBalRef.transaction((currentBalance) => {
+                if ((currentBalance || 0) >= amount) {
+                    return (currentBalance || 0) - amount;
+                } else {
+                    return; // Abort transaction if insufficient
+                }
+            }, (error, committed, snapshot) => {
+                if (error || !committed) {
+                    withdrawBtn.disabled = false;
+                    withdrawBtnText.innerText = "Request bKash Withdraw";
+                    showToast("Insufficient balance or Transaction Error!", "error");
+                } else {
+                    const newWithRef = db.ref('withdrawals').push();
+                    newWithRef.set({
+                        id: newWithRef.key,
+                        userPhone: currentUser.phone,
+                        bkash: bkash,
+                        amount: amount,
+                        status: 'Pending',
+                        timestamp: firebase.database.ServerValue.TIMESTAMP
+                    }, (err) => {
+                        withdrawBtn.disabled = false;
+                        withdrawBtnText.innerText = "Request bKash Withdraw";
+
+                        if (!err) {
+                            showToast("bKash Withdraw Request Submitted!", "success");
+                            document.getElementById('withdrawForm').reset();
+                        } else {
+                            // Rollback balance if push failed
+                            userBalRef.transaction(b => (b || 0) + amount);
+                            showToast("Withdraw Error: " + err.message, "error");
+                        }
+                    });
+                }
+            });
+        }
+
+        function handleSupportMsg(e) {
+            e.preventDefault();
+            showToast("আপনার Support Message সফলভাবে পাঠানো হয়েছে!", "success");
+            e.target.reset();
+        }
+
+        // 9. ADMIN PANEL SECURITY & MANAGEMENT
+        function openAdminPinModal() {
+            document.getElementById('adminPinModal').classList.remove('hidden');
+        }
+
+        function closeAdminPinModal() {
+            document.getElementById('adminPinModal').classList.add('hidden');
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            if (pin === "JIO 75230") {
+                closeAdminPinModal();
+                document.getElementById('adminPanelModal').classList.remove('hidden');
+                document.getElementById('adminPinInput').value = '';
+                loadAdminPanelData();
+                showToast("Admin Control Granted!", "success");
+            } else {
+                showToast("Wrong Security PIN!", "error");
+            }
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanelModal').classList.add('hidden');
+        }
+
+        function loadAdminPanelData() {
+            // 1 & 2. Submissions Listener (Handles Pending + Approved/Rejected History with Delete)
+            db.ref('submissions').on('value', (snap) => {
+                let pendingHtml = '';
+                let historyHtml = '';
+                let pendingCount = 0;
+                let approvedCount = 0;
+
+                if (snap.exists()) {
+                    const data = snap.val();
+                    const keys = Object.keys(data).reverse();
+
+                    keys.forEach(key => {
+                        const item = data[key];
+                        const dateFormatted = item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A';
+
+                        if (item.status === 'Pending') {
+                            pendingCount++;
+                            pendingHtml += `
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-300 font-mono">${item.userPhone}</td>
+                                    <td class="p-3.5 font-mono text-indigo-400 text-xs">${item.gmail}</td>
+                                    <td class="p-3.5 font-mono text-emerald-400 text-xs">${item.password}</td>
+                                    <td class="p-3.5 text-xs text-slate-500">${dateFormatted}</td>
+                                    <td class="p-3.5 space-x-2 text-right">
+                                        <button onclick="approveSubmission('${item.id}', '${item.userPhone}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Approve (+10)</button>
+                                        <button onclick="rejectSubmission('${item.id}')" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Reject</button>
+                                    </td>
+                                </tr>
+                            `;
+                        } else {
+                            if (item.status === 'Approved') approvedCount++;
+                            const statusBadge = item.status === 'Approved'
+                                ? '<span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold">Approved (+10 BDT)</span>'
+                                : '<span class="px-2.5 py-1 bg-red-500/20 text-red-400 rounded-lg text-xs font-semibold">Rejected</span>';
+
+                            historyHtml += `
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-300 font-mono">${item.userPhone}</td>
+                                    <td class="p-3.5 font-mono text-indigo-300 text-xs">${item.gmail}</td>
+                                    <td class="p-3.5">${statusBadge}</td>
+                                    <td class="p-3.5 text-xs text-slate-500">${dateFormatted}</td>
+                                    <td class="p-3.5 text-right">
+                                        <button onclick="deleteSubmissionRecord('${item.id}')" class="bg-red-500/10 border border-red-500/30 hover:bg-red-500/30 text-red-400 px-3 py-1 rounded-lg text-xs font-semibold transition">
+                                            <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    });
+                }
+
+                document.getElementById('adminSubmissionsTable').innerHTML = pendingHtml || '<tr><td colspan="5" class="text-center p-6 text-slate-500">No pending Gmails.</td></tr>';
+                document.getElementById('adminGmailHistoryTable').innerHTML = historyHtml || '<tr><td colspan="5" class="text-center p-6 text-slate-500">No history available.</td></tr>';
+                document.getElementById('adminPendingGmails').innerText = pendingCount;
+                document.getElementById('adminApprovedGmails').innerText = approvedCount;
+            });
+
+            // 3 & 4. Withdrawals Listener (Handles Pending + Completed History with Delete)
+            db.ref('withdrawals').on('value', (snap) => {
+                let pendingHtml = '';
+                let historyHtml = '';
+                let pendingCount = 0;
+
+                if (snap.exists()) {
+                    const data = snap.val();
+                    const keys = Object.keys(data).reverse();
+
+                    keys.forEach(key => {
+                        const item = data[key];
+                        const dateFormatted = item.timestamp ? new Date(item.timestamp).toLocaleString() : 'N/A';
+
+                        if (item.status === 'Pending') {
+                            pendingCount++;
+                            pendingHtml += `
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-300 font-mono">${item.userPhone}</td>
+                                    <td class="p-3.5 font-mono text-amber-400 text-xs">${item.bkash}</td>
+                                    <td class="p-3.5 font-bold text-white">${item.amount} BDT</td>
+                                    <td class="p-3.5 text-xs text-slate-500">${dateFormatted}</td>
+                                    <td class="p-3.5 space-x-2 text-right">
+                                        <button onclick="approveWithdraw('${item.id}', '${item.userPhone}', ${item.amount})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Mark Paid</button>
+                                        <button onclick="rejectWithdraw('${item.id}', '${item.userPhone}', ${item.amount})" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Refund & Reject</button>
+                                    </td>
+                                </tr>
+                            `;
+                        } else {
+                            const statusBadge = item.status === 'Approved'
+                                ? '<span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs font-semibold">Paid</span>'
+                                : '<span class="px-2.5 py-1 bg-red-500/20 text-red-400 rounded-lg text-xs font-semibold">Refunded</span>';
+
+                            historyHtml += `
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-slate-300 font-mono">${item.userPhone}</td>
+                                    <td class="p-3.5 font-mono text-amber-300 text-xs">${item.bkash}</td>
+                                    <td class="p-3.5 font-bold text-white">${item.amount} BDT</td>
+                                    <td class="p-3.5">${statusBadge}</td>
+                                    <td class="p-3.5 text-xs text-slate-500">${dateFormatted}</td>
+                                    <td class="p-3.5 text-right">
+                                        <button onclick="deleteWithdrawRecord('${item.id}')" class="bg-red-500/10 border border-red-500/30 hover:bg-red-500/30 text-red-400 px-3 py-1 rounded-lg text-xs font-semibold transition">
+                                            <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                    });
+                }
+
+                document.getElementById('adminWithdrawalsTable').innerHTML = pendingHtml || '<tr><td colspan="5" class="text-center p-6 text-slate-500">No pending withdrawals.</td></tr>';
+                document.getElementById('adminWithdrawHistoryTable').innerHTML = historyHtml || '<tr><td colspan="6" class="text-center p-6 text-slate-500">No withdraw history available.</td></tr>';
+                document.getElementById('adminPendingWithdraws').innerText = pendingCount;
+            });
+        }
+
+        // Admin Approval Logic (Adds 10 BDT with safe transaction)
+        function approveSubmission(subId, userPhone) {
+            db.ref('submissions/' + subId + '/status').set('Approved').then(() => {
+                db.ref('users/' + userPhone + '/balance').transaction((balance) => {
+                    return (balance || 0) + 10;
+                });
+                showToast("Approved! 10 BDT added to user balance.", "success");
+            });
+        }
+
+        function rejectSubmission(subId) {
+            db.ref('submissions/' + subId + '/status').set('Rejected').then(() => {
+                showToast("Submission Rejected.", "info");
+            });
+        }
+
+        // Admin Delete Gmail History Record
+        function deleteSubmissionRecord(subId) {
+            if (confirm("Are you sure you want to permanently delete this Gmail record?")) {
+                db.ref('submissions/' + subId).remove().then(() => {
+                    showToast("Gmail record deleted successfully!", "success");
+                }).catch(err => {
+                    showToast("Delete failed: " + err.message, "error");
+                });
+            }
+        }
+
+        function approveWithdraw(withId, userPhone, amount) {
+            db.ref('withdrawals/' + withId + '/status').set('Approved').then(() => {
+                db.ref('users/' + userPhone + '/totalWithdrawn').transaction((total) => {
+                    return (total || 0) + amount;
+                });
+                showToast("Withdraw marked as Paid!", "success");
+            });
+        }
+
+        function rejectWithdraw(withId, userPhone, amount) {
+            db.ref('withdrawals/' + withId + '/status').set('Rejected').then(() => {
+                db.ref('users/' + userPhone + '/balance').transaction((balance) => {
+                    return (balance || 0) + amount; // Refund balance atomically
+                });
+                showToast("Withdraw rejected and refunded to user balance.", "info");
+            });
+        }
+
+        // Admin Delete Withdraw History Record
+        function deleteWithdrawRecord(withId) {
+            if (confirm("Are you sure you want to permanently delete this withdraw record?")) {
+                db.ref('withdrawals/' + withId).remove().then(() => {
+                    showToast("Withdraw record deleted successfully!", "success");
+                }).catch(err => {
+                    showToast("Delete failed: " + err.message, "error");
+                });
+            }
+        }
+
+        // 10. TOAST CONTROLLER
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toastNotification');
+            const icon = document.getElementById('toastIcon');
+            const iconBg = document.getElementById('toastIconBg');
+            const message = document.getElementById('toastMessage');
+
+            message.innerText = msg;
+
+            if (type === 'success') {
+                icon.className = "fa-solid fa-circle-check text-emerald-400 text-base";
+                iconBg.className = "w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center";
+                toast.style.borderColor = "rgba(16, 185, 129, 0.5)";
+            } else if (type === 'error') {
+                icon.className = "fa-solid fa-circle-xmark text-red-400 text-base";
+                iconBg.className = "w-8 h-8 rounded-xl bg-red-500/20 flex items-center justify-center";
+                toast.style.borderColor = "rgba(239, 68, 68, 0.5)";
+            } else {
+                icon.className = "fa-solid fa-circle-info text-indigo-400 text-base";
+                iconBg.className = "w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center";
+                toast.style.borderColor = "rgba(99, 102, 241, 0.5)";
+            }
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
